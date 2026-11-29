@@ -8,6 +8,7 @@ mod dialogs;
 mod focus;
 mod forms;
 mod i18n;
+mod software;
 mod theme;
 mod views;
 
