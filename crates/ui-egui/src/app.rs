@@ -3,6 +3,7 @@
 use crate::dialogs::{self, Dialog};
 use crate::focus::Region;
 use crate::i18n::{Lang, Strings};
+use crate::software;
 use crate::views;
 use balancecraft_engine::commands::{Command, Ctx, NewArea, apply};
 use balancecraft_engine::defaults::DEFAULT_AREAS;
@@ -11,7 +12,6 @@ use balancecraft_file::{EXTENSION, Now, Store, StoreError};
 use balancecraft_model::AppData;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 const PREFS_KEY: &str = "balancecraft";
 const RECENT_MAX: usize = 8;
@@ -164,6 +164,21 @@ fn too_deep(data: &AppData, cmd: &Command) -> bool {
     }
 }
 
+/// Says which adapter draws the window, and whether it is the processor (WARP, llvmpipe, lavapipe).
+fn drawn_by_processor(info: &eframe::wgpu::AdapterInfo, s: &Strings) -> bool {
+    let line = s
+        .drawn_by
+        .replace("{name}", &info.name)
+        .replace("{backend}", &format!("{:?}", info.backend))
+        .replace("{kind}", &format!("{:?}", info.device_type));
+    eprintln!("{line}");
+    let software = info.device_type == eframe::wgpu::DeviceType::Cpu;
+    if software {
+        eprintln!("{}", s.drawn_by_processor);
+    }
+    software
+}
+
 fn with_extension(p: PathBuf) -> PathBuf {
     if p.extension().is_some_and(|e| e == EXTENSION) { p } else { p.with_extension(EXTENSION) }
 }
@@ -174,9 +189,15 @@ impl BalanceCraftApp {
     pub fn new(cc: &eframe::CreationContext<'_>, open: Option<PathBuf>) -> Self {
         let prefs: Prefs = cc.storage.and_then(|s| eframe::get_value(s, PREFS_KEY)).unwrap_or_default();
         let lang = prefs.lang.unwrap_or_else(Lang::detect);
+        if let Some(rs) = &cc.wgpu_render_state {
+            software::set_software(drawn_by_processor(&rs.adapter.get_info(), lang.strings()));
+        }
         let theme = prefs.theme;
         cc.egui_ctx.set_theme(theme.preference());
         crate::theme::install(&cc.egui_ctx);
+        cc.egui_ctx.all_styles_mut(|style| {
+            style.animation_time = software::animation_time(software::is_software(), style.animation_time);
+        });
         let mut app = BalanceCraftApp {
             prefs,
             store: None,
@@ -496,7 +517,7 @@ impl eframe::App for BalanceCraftApp {
         let ctx = ui.ctx().clone();
         let time = ctx.input(|i| i.time);
         self.tick(time);
-        ctx.request_repaint_after(Duration::from_secs(1));
+        software::repaint_after(&ctx, software::idle_wait(software::is_software(), self.dirty_since.is_some()));
 
         let mut regions = vec![Region::Menu, Region::Page];
         if self.ui.toast.is_some() {
