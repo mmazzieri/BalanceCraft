@@ -15,7 +15,7 @@ pub struct DocumentTools(pub Session);
 
 pub fn serve(session: Session) -> std::io::Result<()> {
     let info =
-        Info { name: "balancecraft", title: "BalanceCraft", version: env!("CARGO_PKG_VERSION"), max_line: MAX_LINE };
+        Info { name: "balancecraft", title: "BalanceCraft", version: env!("BALANCECRAFT_VERSION"), max_line: MAX_LINE };
     Server::new(info, DocumentTools(session)).serve(std::io::stdin().lock(), std::io::stdout().lock())
 }
 
