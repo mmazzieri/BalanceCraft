@@ -4,7 +4,7 @@ BalanceCraft keeps your life in balance, one task at a time. You split your acti
 
 It is a local desktop app written in Rust. Everything you enter lives in one file, `*.balancecraft`, which you can keep in a folder synced by OneDrive, Google Drive, Dropbox or Syncthing and open from several computers. When two computers edit the same file, BalanceCraft merges the changes field by field instead of overwriting them.
 
-> **Status:** 0.3, in development. Today, Tree, Areas, Waiting and History work, and every release comes with installers for Windows, macOS and Linux. The plan is in [docs/plan.md](docs/plan.md) (in Italian).
+> **Status:** 0.4, in development. Today, Tree, Areas, Waiting and History work, and every release comes with installers for Windows, macOS and Linux. The plan is in [docs/plan.md](docs/plan.md) (in Italian).
 
 ## Install
 
@@ -18,9 +18,9 @@ Each [release](https://github.com/mmazzieri/BalanceCraft/releases) has these fil
 | Fedora, openSUSE, RHEL | `balancecraft-<version>-linux-<arch>.rpm` |
 | Any Linux with glibc 2.35 or newer | `balancecraft-<version>-linux-<arch>.tar.gz` |
 
-`<arch>` is `x86_64` or `aarch64`. The MSI installs for the current user or for every user of the computer, adds BalanceCraft to the Start menu and opens `.balancecraft` files with a double click; so do the Linux packages, through the MIME type `application/vnd.balancecraft+json`. The Windows files are not signed yet, so SmartScreen may ask for a confirmation the first time.
+`<arch>` is `x86_64` or `aarch64`. The MSI installs for the current user or for every user of the computer, adds BalanceCraft to the Start menu and opens `.balancecraft` files with a double click; so do the Linux packages, through the MIME type `application/vnd.balancecraft+json`. From 0.4.0 on, the Windows programs and the MSI are signed, with the publisher name "Open Source Developer Mauro Mazzieri"; SmartScreen may still ask for a confirmation the first time until the certificate is well known.
 
-On macOS, drag BalanceCraft to Applications. Until a release is signed with a Developer ID and notarized, macOS blocks it the first time because it cannot check it. On macOS 15 or newer, open it once, close the warning, then go to **System Settings › Privacy & Security** and choose **Open Anyway** next to BalanceCraft; on older versions, right-click it, choose **Open** and confirm. From Terminal, `xattr -dr com.apple.quarantine /Applications/BalanceCraft.app` does the same. Double-clicking a `.balancecraft` file in Finder does not open it yet; use **File › Open…** or the recent files.
+On macOS, drag BalanceCraft to Applications. From 0.4.0 on the app is signed with a Developer ID and notarized, so macOS opens it without objecting. Earlier releases are blocked the first time: on macOS 15 or newer, open it once, close the warning, then go to **System Settings › Privacy & Security** and choose **Open Anyway** next to BalanceCraft; on older versions, right-click it, choose **Open** and confirm. From Terminal, `xattr -dr com.apple.quarantine /Applications/BalanceCraft.app` does the same. Double-clicking a `.balancecraft` file in Finder does not open it yet; use **File › Open…** or the recent files.
 
 ## Using it
 
